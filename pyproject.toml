@@ -1,0 +1,37 @@
+[project]
+name = "llama-stack-provider-rag-redteam"
+version = "0.1.0"
+description = "Out-Of-Tree Llama Stack provider for RAG Red-teaming"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+authors = [
+    {name = "Sai Chandra Pandraju", email = "saichandrapandraju@gmail.com"},
+    {name = "TrustyAI Team"}
+]
+keywords = ["llama-stack", "RAG", "red-teaming", "security", "ai-safety"]
+dependencies = [
+    "llama-stack==0.2.18",
+    "faiss-cpu",
+    "sentence_transformers"
+]
+
+[project.urls]
+homepage = "https://github.com/trustyai-explainability/llama-stack-provider-rag-redteam"
+repository = "https://github.com/trustyai-explainability/llama-stack-provider-rag-redteam"
+
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-cov",  "pytest-asyncio", "black", "isort"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+python_paths = ["src"]
+addopts = "-v"

@@ -1,0 +1,74 @@
+version: "1"
+image_name: rag-redteam
+apis:
+  - inference
+  - eval
+  - files
+  - benchmarks
+  - datasets
+  # - telemetry
+  - datasetio
+  - vector_dbs
+  - vector_io
+providers:
+  datasetio:
+    - provider_id: huggingface
+      provider_type: remote::huggingface
+      config:
+        kvstore:
+          type: sqlite
+          db_path: ${env.SQLITE_STORE_DIR:=~/.llama/distributions/trustyai-rag-redteam}/huggingface_datasetio.db
+  inference:
+    - provider_id: vllm
+      provider_type: remote::vllm
+      config:
+        url: ${env.VLLM_URL}
+        max_tokens: ${env.VLLM_MAX_TOKENS:=4096}
+        api_token: ${env.VLLM_API_TOKEN:fake}
+        tls_verify: ${env.VLLM_TLS_VERIFY:=true}
+    - provider_id: sentence-transformers
+      provider_type: inline::sentence-transformers
+  eval:
+    - provider_id: trustyai_rag_redteam
+      provider_type: inline::rag_redteam
+      module: llama_stack_provider_rag_redteam.inline
+      config:
+        base_url: ${env.BASE_URL:=http://localhost:8080/v1} # llama-stack service base url
+        tls_verify: ${env.RAG_RED_TEAM_TLS_VERIFY:=true}
+  files:
+    - provider_id: meta-reference-files
+      provider_type: inline::localfs
+      config:
+        storage_dir: ${env.FILES_STORAGE_DIR:=~/.llama/distributions/trustyai-rag-redteam/files}
+        metadata_store:
+          type: sqlite
+          db_path: ${env.METADATA_STORE_DB_PATH:=~/.llama/distributions/trustyai-rag-redteam/registry.db}
+  vector_io:
+  - provider_id: faiss
+    provider_type: inline::faiss
+    config:
+      kvstore:
+        type: sqlite
+        db_path: ${env.SQLITE_STORE_DIR:=~/.llama/distributions/trustyai-rag-redteam}/faiss_store.db
+  # telemetry:
+  # - provider_id: meta-reference
+  #   provider_type: inline::meta-reference
+  #   config:
+  #     service_name: "${env.OTEL_SERVICE_NAME:=\u200B}"
+  #     sinks: ${env.TELEMETRY_SINKS:=console,sqlite}
+  #     sqlite_db_path: ${env.SQLITE_STORE_DIR:=~/.llama/distributions/trustyai-rag-redteam}/trace_store.db
+  #     otel_exporter_otlp_endpoint: ${env.OTEL_EXPORTER_OTLP_ENDPOINT:=}
+
+models:
+- metadata: {}
+  model_id: ${env.INFERENCE_MODEL}
+  provider_id: vllm
+  model_type: llm
+- metadata:
+    embedding_dimension: 384
+  model_id: all-MiniLM-L6-v2
+  provider_id: sentence-transformers
+  model_type: embedding
+server:
+  port: 8321
+# external_providers_dir: ./providers.d
